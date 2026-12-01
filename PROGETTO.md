@@ -1,6 +1,6 @@
 # cornetta
 
-Per ora c'è solo la sezione Parti, che serve al Grafo. Le altre sezioni del metodo (Servizio, Persone, Strumenti) arrivano dopo.
+Le sezioni Parti, Servizio, Persone e Strumenti servono al Grafo (1/12/2026).
 
 ## Parti
 Sei parti. Le prime tre sono l'app Mac, la quarta è l'app Windows; il sito e il rilascio stanno sotto le due app.
@@ -40,3 +40,80 @@ Cosa: costruisce e firma le versioni nuove: DMG del Mac con la firma di Sparkle,
 Dove: `scripts/release.sh`, `scripts/build-dmg.sh`, `scripts/deploy-site.sh`, `scripts/sync-published.py`, `scripts/lib/guardia.sh`; `windows/tools/publish.sh`, `windows/winget/`.
 Porte: prende le build delle due app e le mette sul sito; le app installate le trovano al controllo successivo.
 Si prova con: `python3 -m unittest discover -s scripts/tests`.
+
+## Servizio
+I momenti di Cornetta per chi la usa e per chi la mantiene, nell'ordine in cui arrivano.
+
+### Installazione
+Cosa: la persona apre il sito, scarica il DMG o l'installer Windows e supera il blocco di macOS o di SmartScreen. Ogni download manda un avviso a Federico.
+Con: Chi registra, Sito e servizi, Cloudflare, Homebrew e winget, Plausible, Telegram
+Fonte: `PRODUCT.md` (Capabilities and Constraints), `README.md` (Installazione), `worker/src/index.js`
+
+### Avvio della registrazione
+Cosa: quando un'app usa il microfono, Cornetta propone di registrare; un clic o la scorciatoia avvia la cattura. Dal menu del Mac parte anche il video dello schermo.
+Con: Chi registra, App Mac, App Windows, Registrazione audio Mac, Registrazione schermo Mac
+Fonte: `Sources/CornettaCore/CallDetector.swift`, `windows/src/Cornetta.Core/CallDetector.cs`, `README.md` (Uso)
+
+### Salvataggio e trascrizione
+Cosa: allo stop i file di lavoro diventano il `.m4a` in `~/Music/Cornetta/`. Da macOS 26 la trascrizione parte da sola e finisce nella finestra Registrazioni.
+Con: Chi registra, Registrazione audio Mac, App Mac, App Windows
+Fonte: `Sources/CornettaCore/RecordingFinalizer.swift`, `Sources/Cornetta/SpeechEngine.swift`, `README.md` (Trascrizione)
+
+### Feedback e dati di funzionamento
+Cosa: dall'app partono il feedback, su richiesta, e gli eventi a lista chiusa. Federico riceve l'avviso del feedback e li legge con gli script del repo.
+Con: Chi registra, Federico, Sito e servizi, Telegram, GitHub
+Fonte: `scripts/feedback.py`, `scripts/telemetria.py`, `docs/SERVIZIO.md` (Dati)
+
+### Versione nuova
+Cosa: lo script di rilascio costruisce e firma la versione e la pubblica sul sito; la release GitHub tiene una copia dei file.
+Con: Arturo, Rilascio e aggiornamenti, Sito e servizi, GitHub, Homebrew e winget
+Fonte: `scripts/release.sh`, `windows/tools/publish.sh`, `docs/SERVIZIO.md` (Worker e dominio)
+
+### Aggiornamento sulle app
+Cosa: all'avvio e ogni 4 ore le app leggono il feed del sito. Sparkle sul Mac e Velopack su Windows installano la versione nuova dopo l'avviso in primo piano.
+Con: Chi registra, App Mac, App Windows, Sito e servizi
+Fonte: `Sources/Cornetta/UpdateManager.swift`, `windows/src/Cornetta.App/Updates.cs`
+
+## Persone
+
+### Chi registra
+Cosa: chiunque registri una chiamata dal computer, su Mac o su Windows. Molti non sono tecnici e arrivano dal link di un amico o da una ricerca.
+Con: App Mac, App Windows, Sito e servizi
+Fonte: `PRODUCT.md` (Users)
+
+### Federico
+Cosa: decide il taglio del prodotto, riceve su Telegram un avviso per ogni download e ogni feedback e tiene i segreti nel gestore password.
+Con: Telegram, Feedback e dati di funzionamento
+Fonte: `PRODUCT.md` (Positioning), `docs/SERVIZIO.md` (Segreti del Worker)
+
+### Arturo
+Cosa: scrive codice e test, prepara le versioni e pubblica il sito con gli script del repo, secondo le regole di `CLAUDE.md`.
+Con: Rilascio e aggiornamenti, Sito e servizi, GitHub
+Fonte: `CLAUDE.md` (Comandi, Regole, Errori comuni)
+
+## Strumenti
+
+### Cloudflare
+Cosa: il Worker `cornetta` sul dominio cornetta.stellakamikaze.org, con il database D1 della telemetria, il KV dei feedback e i limiti di frequenza.
+Con: Sito e servizi, Rilascio e aggiornamenti
+Fonte: `worker/wrangler.toml`, `docs/SERVIZIO.md` (Mappa, Dati)
+
+### GitHub
+Cosa: il repo `stellakamikaze/cornetta`, la CI di Windows e le release con DMG e installer, che fanno da backup dei file pubblicati. I feedback scelti diventano issue pubbliche.
+Con: Rilascio e aggiornamenti, App Windows, Feedback e dati di funzionamento
+Fonte: `docs/SERVIZIO.md` (File pubblicati persi), `scripts/feedback.py`
+
+### Telegram
+Cosa: il bot @autoarturobot manda a Federico un avviso per ogni download di una persona e per ogni feedback, con un tetto di due al minuto per tipo.
+Con: Sito e servizi, Federico
+Fonte: `worker/src/index.js` (Avvisi su Telegram), `docs/SERVIZIO.md` (Segreti del Worker)
+
+### Plausible
+Cosa: conta le visite al sito senza cookie e i download dal server. Gira sul server di Federico, e il Worker lo serve dal dominio di Cornetta.
+Con: Sito e servizi, Installazione
+Fonte: `docs/SERVIZIO.md` (Statistiche delle visite), `worker/src/index.js`
+
+### Homebrew e winget
+Cosa: il tap personale `stellakamikaze/homebrew-tap`, che `release.sh` aggiorna a ogni versione. Per winget il manifest sta in `windows/winget/` e l'inserimento passa da una PR a `microsoft/winget-pkgs`.
+Con: Rilascio e aggiornamenti, Installazione
+Fonte: `docs/SERVIZIO.md` (Distribuzione), `windows/winget/`
