@@ -158,29 +158,12 @@ test("wrangler.toml: niente workers.dev, limiti col binding ratelimits", () => {
 
 // MARK: - Download
 
-test("download: stessa rete IPv6 /64 = un solo avviso", async () => {
+test("download: nessun avviso Telegram, il conto lo fa Plausible", async () => {
   const { env, sent } = setup();
-  await call(env, { path: "/download/windows", ip: "2001:db8:1:2::1" });
-  await call(env, { path: "/download/windows", ip: "2001:db8:1:2:ffff:ffff:ffff:9" });
-  await call(env, { path: "/download/windows", ip: "2001:0db8:0001:0002:0:0:0:abcd" });
-  assert.equal(sent.telegram.length, 1);
-  await call(env, { path: "/download/windows", ip: "2001:db8:1:3::1" });
-  assert.equal(sent.telegram.length, 2, "un'altra /64 è un altro visitatore");
-  assert.match(sent.telegram[0], /Windows 0\.3\.0/);
-});
-
-test("download: l'avviso del Mac porta la versione di latest.json", async () => {
-  const { env, sent } = setup();
-  await call(env, { path: "/download" });
-  assert.equal(sent.telegram.length, 1);
-  assert.match(sent.telegram[0], /Mac 0\.3\.4/);
-});
-
-test("download: tetto globale agli avvisi anche da indirizzi tutti diversi", async () => {
-  const { env, sent, limits } = setup();
-  for (let i = 1; i <= 20; i++) await call(env, { path: "/download", ip: `198.51.100.${i}` });
-  assert.ok(limits.ALERT_LIMIT, "manca ALERT_LIMIT");
-  assert.equal(sent.telegram.length, limits.ALERT_LIMIT.limit);
+  await call(env, { path: "/download", ip: "198.51.100.1" });
+  await call(env, { path: "/download/windows", ip: "198.51.100.2" });
+  assert.equal(sent.telegram.length, 0, "un download non manda messaggi");
+  assert.equal(sent.plausible.length, 2);
 });
 
 test("download: Plausible conta solo GET di un browser", async () => {
@@ -191,12 +174,6 @@ test("download: Plausible conta solo GET di un browser", async () => {
   assert.equal(sent.plausible.length, 0, "HEAD, curl e richieste senza user-agent non sono download");
   await call(env, { path: "/download" });
   assert.equal(sent.plausible.length, 1);
-});
-
-test("download: HEAD non manda avvisi", async () => {
-  const { env, sent } = setup();
-  await call(env, { path: "/download", method: "HEAD" });
-  assert.equal(sent.telegram.length, 0);
 });
 
 // MARK: - Feedback
