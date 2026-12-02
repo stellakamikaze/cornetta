@@ -34,7 +34,7 @@ Se Telegram o Plausible non rispondono il sito funziona lo stesso: gli avvisi e 
 | Rate limit | `TELEMETRY_LIMIT` | 6 eventi al minuto per IPv4 o rete IPv6 /64 | — | — |
 | Rate limit | `TELEMETRY48_LIMIT` | 30 eventi al minuto per rete IPv6 /48 (namespace 3004) | — | — |
 | Rate limit | `FEEDBACK_LIMIT` | 2 feedback al minuto per IPv4 o /64 | — | — |
-| Rate limit | `ALERT_LIMIT` | 2 avvisi Telegram al minuto per tipo (download, feedback) | — | — |
+| Rate limit | `ALERT_LIMIT` | 2 avvisi Telegram al minuto per il feedback (i download non mandano avvisi dal 2/12/2026) | — | — |
 
 I rate limit usano come chiave un hash dell'indirizzo: l'IP non si salva. Contano per minuto e per località Cloudflare.
 Nella tabella `eventi` resta un solo `avvio` per installazione al giorno (indice unico della migration 0002).
@@ -67,7 +67,7 @@ Il rate limit non va creato: basta il blocco `[[ratelimits]]` in `wrangler.toml`
 cd worker && npx wrangler@4.147.0 secret put TELEGRAM_TOKEN   # incolla il valore quando lo chiede
 ```
 
-Prova: `npx wrangler@4.147.0 tail cornetta` mentre scarichi la pagina da un browser vero. Nel log compare «Telegram: messaggio N inviato». Lo stesso IPv4 o la stessa rete IPv6 /64 manda un solo avviso l'ora per piattaforma, e sopra ogni tipo di avviso c'è il tetto di `ALERT_LIMIT` («Avviso download saltato» nel log).
+Prova: `npx wrangler@4.147.0 tail cornetta` mentre mandi un feedback dall'app. Nel log compare «Telegram: messaggio N inviato». Sopra gli avvisi c'è il tetto di `ALERT_LIMIT` («Avviso feedback saltato» nel log). I download non mandano avvisi: li conta Plausible.
 
 ## File pubblicati persi
 

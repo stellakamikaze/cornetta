@@ -46,7 +46,6 @@ export default {
     if (url.pathname === "/download" || url.pathname === "/download/windows") {
       const platform = url.pathname === "/download" ? "macos" : "windows";
       ctx.waitUntil(countDownload(request, platform));
-      ctx.waitUntil(announceDownload(request, env, platform));
       return env.ASSETS.fetch(request);
     }
     if (url.pathname === "/api/feedback") {
@@ -179,11 +178,9 @@ async function addressKey(use, request, bits = 64) {
 }
 
 // MARK: - Avvisi su Telegram (@autoarturobot)
-// Un messaggio a Federico per ogni download di una persona e per ogni feedback. Secret TELEGRAM_TOKEN e
-// TELEGRAM_CHAT: senza, non parte niente. Bot e crawler non contano, e lo stesso visitatore (IPv4 o /64)
-// non si ripete per un'ora (Cache API, senza scritture in KV). Sopra il dedup c'è un tetto fisso per
-// tipo di avviso (ALERT_LIMIT, chiave «download» o «feedback»): una raffica da indirizzi tutti diversi
-// non intasa Telegram. Il binding conta per minuto e per località Cloudflare (la doc non offre di meglio).
+// Un messaggio a Federico per ogni feedback. Secret TELEGRAM_TOKEN e TELEGRAM_CHAT: senza, non parte niente.
+// I download non mandano avvisi (2/12/2026, revisione degli avvisi): li conta Plausible (countDownload).
+// Sopra c'è un tetto fisso per tipo di avviso (ALERT_LIMIT, chiave «feedback»): una raffica non intasa Telegram. Il binding conta per minuto e per località Cloudflare (la doc non offre di meglio).
 
 const BOT_AGENT = /bot|crawl|spider|slurp|preview|curl|wget|python|httpx|aiohttp|go-http|java\/|okhttp|headless|lighthouse|monitor|uptime|scan|fetch|axios|node|libwww|facebookexternalhit|whatsapp|telegram/i;
 
@@ -192,14 +189,6 @@ export function looksHuman(request) {
   if (!agent || BOT_AGENT.test(agent)) return false;
   if (request.cf?.verifiedBotCategory) return false;
   return /Mozilla\/5\.0/.test(agent);
-}
-
-async function firstInAnHour(key) {
-  const cache = caches.default;
-  const request = new Request(`https://avvisi.cornetta.invalid/${key}`);
-  if (await cache.match(request)) return false;
-  await cache.put(request, new Response("1", { headers: { "cache-control": "max-age=3600" } }));
-  return true;
 }
 
 /** Vero se c'è ancora posto per un avviso di questo tipo nel minuto. Senza binding non parte niente. */
@@ -227,23 +216,6 @@ async function telegram(env, text) {
   } catch (e) {
     console.log("Telegram non raggiungibile", e && e.message);
   }
-}
-
-async function announceDownload(request, env, platform) {
-  if (request.method !== "GET" || !looksHuman(request)) return;
-  if (!(await firstInAnHour(await addressKey(`download:${platform}`, request)))) return;
-  if (!(await alertAllowed(env, "download"))) return;
-  let version = "";
-  try {
-    const latest = await (await env.ASSETS.fetch(new Request(`https://${SITE}/downloads/latest.json`))).json();
-    // latest.json (scripts/release.sh) ha le chiavi «mac» e «windows».
-    version = latest[platform === "macos" ? "mac" : "windows"]?.version || "";
-  } catch {}
-  let from = "";
-  try { from = new URL(request.headers.get("referer") || "").hostname; } catch {}
-  const where = request.cf?.country || "";
-  await telegram(env, `Cornetta: download per ${platform === "windows" ? "Windows" : "Mac"}${version ? " " + version : ""}`
-    + (where ? `, da ${where}` : "") + (from && from !== SITE ? ` (arriva da ${from})` : ""));
 }
 
 // MARK: - Statistiche delle visite (Plausible, senza cookie)
@@ -279,7 +251,7 @@ async function plausibleEvent(request) {
 }
 
 async function countDownload(request, platform) {
-  // Un download è un GET di un browser: HEAD, bot, crawler e script non contano (come per gli avvisi).
+  // Un download è un GET di un browser: HEAD, bot, crawler e script non contano.
   if (request.method !== "GET" || !looksHuman(request)) return;
   const body = JSON.stringify({
     name: "Download",
