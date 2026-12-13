@@ -34,7 +34,7 @@ namespace Cornetta.App
     internal enum UpdateCheck { NotInstalled, UpToDate, Found, Failed }
 
     /// <summary>
-    /// Aggiornamenti da remoto con Velopack: il feed sta in https://cornetta.stellakamikaze.org/windows/
+    /// Aggiornamenti da remoto con Velopack: il feed sta in AppInfo.UpdateFeedUrl
     /// (releases.win.json più i pacchetti .nupkg). Controllo all'avvio e ogni 4 ore.
     /// Il feed è firmato (releases.win.json.sig, vedi FeedSignature): senza firma valida l'app non aggiorna.
     /// </summary>
@@ -55,6 +55,7 @@ namespace Cornetta.App
         public UpdateService()
         {
             feed = Settings.FeedOverride ?? AppInfo.UpdateFeedUrl;
+            if (!IsAvailable) return;
             try
             {
                 manager = new UpdateManager(feed);
@@ -64,6 +65,9 @@ namespace Cornetta.App
                 Diagnostics.Log("Aggiornamenti non disponibili: " + ex.Message);
             }
         }
+
+        /// <summary>Falso se non c'è un feed da leggere: niente controlli e niente voce nel menu.</summary>
+        public bool IsAvailable => feed.Length > 0;
 
         /// <summary>Vero se l'app è installata con Setup (in sviluppo gli aggiornamenti sono spenti).</summary>
         public bool IsInstalled

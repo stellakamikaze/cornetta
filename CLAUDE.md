@@ -17,6 +17,7 @@ scripts/feedback.py · scripts/telemetria.py      # feedback e dati di funzionam
 
 ## Regole
 
+- Il sito e il servizio sono chiusi per sempre (Federico, 13/12/2026; spenti dal 18/11). NON lanciare `scripts/deploy-site.sh`, `scripts/release.sh` né `windows/tools/publish.sh`: rimettono online il dominio. Una versione nuova si allega a mano a una release di GitHub. Senza `CornettaServiceURL` e `SUFeedURL` in Info.plist (Mac) e con `ServiceUrl` vuoto (Windows) l'app non manda telemetria e nasconde feedback e aggiornamenti.
 - Un dato nuovo che parte dall'app o dal Worker entra prima in `/privacy/`, `/en/privacy/` e `llms.txt`, poi nel codice.
 - La telemetria accetta solo eventi e valori a lista chiusa (`validateTelemetry`): niente testo libero, niente nomi di file o dispositivi.
 - Ogni guasto trovato su una macchina vera diventa un controllo in CI o nei test prima del rilascio successivo.

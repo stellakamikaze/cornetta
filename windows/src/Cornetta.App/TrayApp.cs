@@ -65,7 +65,7 @@ namespace Cornetta.App
             callTimer.Tick += (_, __) => PollCalls();
             callTimer.Start();
             updateTimer.Tick += async (_, __) => await CheckUpdates(manual: false);
-            updateTimer.Start();
+            if (updates.IsAvailable) updateTimer.Start();
             // Spegnimento, disconnessione e sospensione: il file va chiuso prima, o resta illeggibile.
             SystemEvents.SessionEnding += OnSessionEnding;
             SystemEvents.PowerModeChanged += OnPowerModeChanged;
@@ -73,7 +73,7 @@ namespace Cornetta.App
             // Un controllo all'avvio, oltre a quelli ogni 4 ore: chi apre l'app scopre subito la novità.
             var startupCheck = new Timer { Interval = 5000 };
             startupCheck.Tick += async (_, __) => { startupCheck.Stop(); startupCheck.Dispose(); await CheckUpdates(manual: false); };
-            startupCheck.Start();
+            if (updates.IsAvailable) startupCheck.Start();
 
             if (firstRun)
             {
@@ -146,7 +146,7 @@ namespace Cornetta.App
             Add("Apri cartella registrazioni", OpenFolder);
             if (lastFile != null) Add("Mostra l'ultima registrazione", RevealLastFile);
             menu.Items.Add(new ToolStripSeparator());
-            Add("Invia un feedback…", OpenFeedback);
+            if (AppInfo.HasService) Add("Invia un feedback…", OpenFeedback);
             var overlayItem = Add("Mostra il pannello durante la registrazione", () =>
             {
                 Settings.ShowOverlay = !Settings.ShowOverlay;
@@ -155,9 +155,12 @@ namespace Cornetta.App
             overlayItem.Checked = Settings.ShowOverlay;
             var proposeItem = Add("Proponi di registrare quando inizia una chiamata", () => Settings.ProposeOnCall = !Settings.ProposeOnCall);
             proposeItem.Checked = Settings.ProposeOnCall;
-            var telemetryItem = Add("Invia dati di funzionamento", () => Telemetry.IsEnabled = !Telemetry.IsEnabled);
-            telemetryItem.Checked = Telemetry.IsEnabled;
-            Add("Controlla aggiornamenti…", async () => await CheckUpdates(manual: true));
+            if (AppInfo.HasService)
+            {
+                var telemetryItem = Add("Invia dati di funzionamento", () => Telemetry.IsEnabled = !Telemetry.IsEnabled);
+                telemetryItem.Checked = Telemetry.IsEnabled;
+            }
+            if (updates.IsAvailable) Add("Controlla aggiornamenti…", async () => await CheckUpdates(manual: true));
             menu.Items.Add(new ToolStripSeparator());
             Info("Cornetta " + AppInfo.Version);
             Add("Esci da Cornetta", Quit);

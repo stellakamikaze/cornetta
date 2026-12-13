@@ -12,11 +12,11 @@ namespace Cornetta.App
     /// Telemetria di funzionamento: pochi eventi a lista chiusa verso il servizio di Cornetta, per sapere se
     /// l'app funziona sui PC di chi la usa. Mai audio, testi, nomi di file, dispositivi o contatti.
     /// Si spegne dal menu («Invia dati di funzionamento»): spenta, l'id di installazione si cancella.
-    /// Cosa parte e cosa no lo spiega https://cornetta.stellakamikaze.org/privacy/.
+    /// Senza un servizio configurato (AppInfo.HasService) non parte niente.
     /// </summary>
     internal static class Telemetry
     {
-        public const string Url = AppInfo.ServiceUrl + "/api/t";
+        public static string Url => AppInfo.ServiceUrl + "/api/t";
         private static readonly HttpClient Client = CreateClient();
 
         private static HttpClient CreateClient()
@@ -70,7 +70,7 @@ namespace Cornetta.App
         public static void Send(string evento, string outcome = "", string code = "", double? seconds = null)
         {
             // Le build di prova della CI (0.0.<run>) non contano.
-            if (!IsEnabled || AppInfo.Version == "dev" || AppInfo.Version.StartsWith("0.0.", StringComparison.Ordinal)) return;
+            if (!AppInfo.HasService || !IsEnabled || AppInfo.Version == "dev" || AppInfo.Version.StartsWith("0.0.", StringComparison.Ordinal)) return;
             string arch = RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
             string json = TelemetryPayload.ToJson(evento, AppInfo.Version, Os, arch, InstallId, outcome, code, seconds);
             // Senza rete l'evento si perde: non si ritenta e non si accumula niente sul disco.

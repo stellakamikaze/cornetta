@@ -86,15 +86,21 @@ struct MenuContent: View {
             Button("Mostra l'ultima registrazione") { model.revealLastFile() }
         }
         Divider()
-        Button("Invia un feedback…") { model.openFeedback() }
+        if AppInfo.serviceURL != nil {
+            Button("Invia un feedback…") { model.openFeedback() }
+        }
         Toggle("Mostra il pannello durante la registrazione", isOn: $model.showOverlay)
         Toggle("Proponi di registrare quando inizia una chiamata", isOn: $model.proposeOnCall)
         if SpeechEngine.isAvailable {
             Toggle("Trascrivi ogni chiamata sul Mac", isOn: Library.shared.$autoTranscribe)
         }
-        Toggle("Invia dati di funzionamento", isOn: Binding(get: { Telemetry.isEnabled }, set: { Telemetry.isEnabled = $0 }))
+        if AppInfo.serviceURL != nil {
+            Toggle("Invia dati di funzionamento", isOn: Binding(get: { Telemetry.isEnabled }, set: { Telemetry.isEnabled = $0 }))
+        }
         Toggle("Apri all'accensione del Mac", isOn: Binding(get: { LaunchAtLogin.isEnabled }, set: { LaunchAtLogin.set($0) }))
-        Button("Controlla aggiornamenti…") { updates.installOrCheck() }
+        if UpdateManager.isAvailable {
+            Button("Controlla aggiornamenti…") { updates.installOrCheck() }
+        }
         Divider()
         Text("Cornetta \(AppInfo.version)")
         // Ferma e salva lo fa applicationShouldTerminate, senza convertire: la conversione la uccide l'uscita.
