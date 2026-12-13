@@ -1,9 +1,12 @@
 # Cornetta
 
+> **Retired, December 2026.** Cornetta is no longer developed. There will be no new versions, fixes or support. The website is closed and this repository is read-only. The last versions stay on [GitHub Releases](https://github.com/stellakamikaze/cornetta/releases) and work without the website.
+>
+> **In pensione, dicembre 2026.** Cornetta non si sviluppa più: niente versioni nuove, correzioni o assistenza. Il sito è chiuso e questo repository è in sola lettura. Le ultime versioni restano su GitHub Releases e funzionano senza il sito.
+
 **Free, open-source call recorder for Mac, with a beta for Windows.** Cornetta records your voice from the microphone and the other people from system audio into one `.m4a` file, with any calling app: WhatsApp, FaceTime, Google Meet, Zoom, Microsoft Teams, Slack, Discord, browser calls. No account, no virtual audio driver, no subscription. On macOS 26 it also transcribes each call on the Mac, separating your voice from the others.
 
 - Download: [GitHub Releases](https://github.com/stellakamikaze/cornetta/releases) (macOS 14.4+, Apple Silicon and Intel · Windows 10 and 11, beta)
-- Updates: the website and the update service are closed. New versions, if any, appear only on GitHub and you install them by hand.
 - Privacy: recordings and transcripts never leave your computer. Versions up to 0.4.0 (Mac) and 0.3.1 (Windows) still try to send anonymous usage data to the closed service; nothing is received. You can turn it off from the menu.
 - Stack: Swift and Core Audio process taps (`Sources/`), C# .NET Framework 4.8 with NAudio and Velopack (`windows/`), Cloudflare Worker for the closed site (`worker/`, no longer online)
 - License: MIT. Interface and code comments are in Italian.
