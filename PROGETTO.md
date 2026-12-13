@@ -1,5 +1,7 @@
 # cornetta
 
+In pensione dal 13/12/2026 (decisione di Federico): niente sviluppo, sito chiuso, repo archiviato.
+
 Le sezioni Parti, Servizio, Persone e Strumenti servono al Grafo (1/12/2026).
 
 ## Parti
