@@ -54,6 +54,7 @@ namespace Cornetta.App
             tips.SetToolTip(stopButton, "Ferma e salva la registrazione");
             tips.SetToolTip(feedbackButton, "Segnala un problema o un'idea a chi sviluppa Cornetta");
             Controls.Add(stopButton);
+            feedbackButton.Visible = AppInfo.HasService;
             Controls.Add(feedbackButton);
             Controls.Add(continueButton);
             Relayout();

@@ -4,7 +4,7 @@ import Foundation
 /// Telemetria di funzionamento: pochi eventi a lista chiusa verso il servizio di Cornetta, per sapere se
 /// l'app funziona sui Mac di chi la usa. Mai audio, testi, nomi di file, dispositivi o contatti.
 /// Si spegne dal menu («Invia dati di funzionamento»): spenta, l'id di installazione si cancella.
-/// Cosa parte e cosa no lo spiega https://cornetta.stellakamikaze.org/privacy/.
+/// Senza un servizio configurato (AppInfo.serviceURL) non parte niente.
 enum Telemetry {
     enum Event: String {
         case avvio, registrazione, trascrizione, aggiornamento
@@ -40,7 +40,7 @@ enum Telemetry {
     }
 
     static func send(_ event: Event, outcome: String = "", code: String = "", seconds: Double? = nil) {
-        guard isEnabled, AppInfo.version != "dev" else { return }
+        guard let service = AppInfo.serviceURL, isEnabled, AppInfo.version != "dev" else { return }
         var payload: [String: String] = [
             "evento": event.rawValue,
             "piattaforma": "macos",
@@ -52,7 +52,7 @@ enum Telemetry {
         if !outcome.isEmpty { payload["esito"] = outcome }
         if !code.isEmpty { payload["codice"] = code }
         if let seconds { payload["durata"] = TelemetryFields.durationBucket(seconds) }
-        var request = URLRequest(url: AppInfo.serviceURL.appendingPathComponent("api/t"), timeoutInterval: 15)
+        var request = URLRequest(url: service.appendingPathComponent("api/t"), timeoutInterval: 15)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: payload)

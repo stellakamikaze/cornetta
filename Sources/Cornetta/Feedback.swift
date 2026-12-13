@@ -10,7 +10,10 @@ enum FeedbackSender {
     }
 
     static func send(message: String, name: String, email: String, diagnostics: String?, microphone: String?) async throws {
-        var request = URLRequest(url: AppInfo.serviceURL.appendingPathComponent("api/feedback"), timeoutInterval: 20)
+        guard let service = AppInfo.serviceURL else {
+            throw NSError(domain: "Cornetta", code: 1, userInfo: [NSLocalizedDescriptionKey: "Il servizio del feedback è chiuso."])
+        }
+        var request = URLRequest(url: service.appendingPathComponent("api/feedback"), timeoutInterval: 20)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let payload: [String: Any] = [

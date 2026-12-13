@@ -30,7 +30,7 @@ Porte: manda feedback e telemetria al Worker; legge il feed Windows firmato dal 
 Si prova con: `cd windows && dotnet test Cornetta.Windows.sln`; in CI anche `--smoke-tray`.
 
 ### Sito e servizi
-Cosa: il Worker Cloudflare di cornetta.stellakamikaze.org. Serve pagine, DMG e feed degli aggiornamenti, conta visite e download, riceve feedback e telemetria e li tiene per un tempo fissato.
+Chiuso per sempre dal 18/11/2026 (decisione di Federico, 13/12/2026). Cosa: il Worker Cloudflare di cornetta.stellakamikaze.org. Serve pagine, DMG e feed degli aggiornamenti, conta visite e download, riceve feedback e telemetria e li tiene per un tempo fissato.
 Dove: `worker/src/index.js`, `worker/migrations/`, `worker/public/`, `worker/wrangler.toml`; `site-src/`; `scripts/feedback.py`, `scripts/telemetria.py`.
 Porte: riceve feedback e telemetria dalle due app; dà a loro i feed degli aggiornamenti; il rilascio vi pubblica i file nuovi.
 Si prova con: `cd worker && node --test`.

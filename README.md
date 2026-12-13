@@ -2,10 +2,10 @@
 
 **Free, open-source call recorder for Mac, with a beta for Windows.** Cornetta records your voice from the microphone and the other people from system audio into one `.m4a` file, with any calling app: WhatsApp, FaceTime, Google Meet, Zoom, Microsoft Teams, Slack, Discord, browser calls. No account, no virtual audio driver, no subscription. On macOS 26 it also transcribes each call on the Mac, separating your voice from the others.
 
-- Download: [cornetta.stellakamikaze.org](https://cornetta.stellakamikaze.org/en/) (macOS 14.4+, Apple Silicon and Intel · Windows 10 and 11, beta)
-- Homebrew: `brew install --cask stellakamikaze/tap/cornetta`
-- Privacy: recordings and transcripts never leave your computer. The app sends anonymous usage data that you can turn off: [what is sent](https://cornetta.stellakamikaze.org/en/privacy/)
-- Stack: Swift and Core Audio process taps (`Sources/`), C# .NET Framework 4.8 with NAudio and Velopack (`windows/`), Cloudflare Worker for the site, updates, feedback and telemetry (`worker/`)
+- Download: [GitHub Releases](https://github.com/stellakamikaze/cornetta/releases) (macOS 14.4+, Apple Silicon and Intel · Windows 10 and 11, beta)
+- Updates: the website and the update service are closed. New versions, if any, appear only on GitHub and you install them by hand.
+- Privacy: recordings and transcripts never leave your computer. Versions up to 0.4.0 (Mac) and 0.3.1 (Windows) still try to send anonymous usage data to the closed service; nothing is received. You can turn it off from the menu.
+- Stack: Swift and Core Audio process taps (`Sources/`), C# .NET Framework 4.8 with NAudio and Velopack (`windows/`), Cloudflare Worker for the closed site (`worker/`, no longer online)
 - License: MIT. Interface and code comments are in Italian.
 
 ---
@@ -21,7 +21,7 @@ Cornetta vive nella barra dei menu. Un clic avvia la registrazione, un clic la f
 
 ## Installazione
 
-1. Apri `Cornetta.dmg` e trascina Cornetta nella cartella Applicazioni.
+1. Scarica il file `.dmg` dall'[ultima versione per Mac](https://github.com/stellakamikaze/cornetta/releases/tag/v0.4.0), aprilo e trascina Cornetta nella cartella Applicazioni.
 2. Al primo avvio macOS blocca l'app, perché non è firmata da uno sviluppatore Apple registrato. Apri **Impostazioni di Sistema → Privacy e sicurezza**, scorri in fondo e premi **Apri comunque**.
 3. Alla prima registrazione Cornetta chiede due permessi. Concedili entrambi:
    - **Microfono**, per la tua voce;
@@ -99,11 +99,11 @@ Il log dell'app sta in `~/Library/Logs/Cornetta/cornetta.log`.
 
 ## Windows
 
-La versione Windows sta in `windows/`. Fa le stesse cose della versione Mac: icona nell'area di notifica, pannello durante la registrazione, avviso quando parte una chiamata, feedback, aggiornamenti automatici.
+La versione Windows sta in `windows/`. Fa le stesse cose della versione Mac: icona nell'area di notifica, pannello durante la registrazione, avviso quando parte una chiamata.
 
 ### Installazione
 
-1. Scarica `CornettaSetup.exe` da <https://cornetta.stellakamikaze.org/windows/CornettaSetup.exe> e aprilo. Non servono permessi di amministratore.
+1. Scarica `CornettaSetup.exe` da <https://github.com/stellakamikaze/cornetta/releases/download/win-v0.3.1/CornettaSetup.exe> e aprilo. Non servono permessi di amministratore.
 2. Al primo avvio Windows mostra «Windows ha protetto il PC», perché l'installer non è firmato. Premi **Ulteriori informazioni**, poi **Esegui comunque**.
 3. Cornetta compare nell'area di notifica, vicino all'orologio. Se non la vedi, apri la freccia `^` accanto all'orologio.
 
@@ -152,7 +152,7 @@ gh run watch                                       # aspetta la run verde
 windows/tools/publish.sh 0.3.0                     # copia in worker/public/windows/, deploy, verifica
 ```
 
-Le app installate vedono la versione nuova all'avvio e ogni 4 ore.
+Il sito è chiuso: `publish.sh` non va lanciato. I file si allegano a mano a una release di GitHub.
 
 ### Limiti noti su Windows
 
@@ -160,6 +160,8 @@ Le app installate vedono la versione nuova all'avvio e ogni 4 ore.
 - Cornetta registra il microfono che Windows assegna alle comunicazioni e ascolta sia l'uscita delle comunicazioni sia quella generale. Musica, notifiche e altri suoni sull'uscita generale entrano quindi nel file. Un'app di chiamata impostata a mano su un terzo dispositivo resta fuori.
 
 ## Pubblicare il sito
+
+Il sito è chiuso dal 18/11/2026. `scripts/deploy-site.sh`, `scripts/release.sh` e `windows/tools/publish.sh` lo rimetterebbero online: non vanno lanciati. Le righe sotto restano come memoria.
 
 ```bash
 scripts/deploy-site.sh       # pagine e Worker, senza versioni nuove: da Mac o da Windows

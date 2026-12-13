@@ -14,10 +14,10 @@ enum AppInfo {
         #endif
     }
 
-    /// Indirizzo del servizio (feedback, download). Sta in Info.plist accanto a SUFeedURL.
-    static var serviceURL: URL {
-        let raw = Bundle.main.infoDictionary?["CornettaServiceURL"] as? String ?? "https://cornetta.stellakamikaze.org"
-        return URL(string: raw)!
+    /// Indirizzo del servizio (feedback e telemetria), dalla chiave CornettaServiceURL di Info.plist.
+    /// Il sito è chiuso dal 18/11/2026 e la chiave manca: senza, l'app non manda niente e nasconde le voci.
+    static var serviceURL: URL? {
+        (Bundle.main.infoDictionary?["CornettaServiceURL"] as? String).flatMap(URL.init(string:))
     }
 
     /// Informazioni tecniche allegate al feedback. Niente audio, niente contenuti delle chiamate.

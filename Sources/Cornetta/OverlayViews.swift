@@ -42,13 +42,15 @@ struct RecordingOverlayView: View {
                     .lineLimit(1)
                     .help("Microfono in uso")
                 Spacer()
-                Button {
-                    model.openFeedback()
-                } label: {
-                    Label("Feedback", systemImage: "bubble.left.and.exclamationmark.bubble.right")
+                if AppInfo.serviceURL != nil {
+                    Button {
+                        model.openFeedback()
+                    } label: {
+                        Label("Feedback", systemImage: "bubble.left.and.exclamationmark.bubble.right")
+                    }
+                    .controlSize(.small)
+                    .help("Segnala un problema o un'idea a chi sviluppa Cornetta")
                 }
-                .controlSize(.small)
-                .help("Segnala un problema o un'idea a chi sviluppa Cornetta")
             }
         }
         .frame(width: 400)

@@ -15,17 +15,25 @@ final class UpdateManager: NSObject, ObservableObject, SPUUpdaterDelegate, SPUSt
 
     override init() {
         super.init()
-        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: self)
+        controller = SPUStandardUpdaterController(startingUpdater: Self.isAvailable, updaterDelegate: self, userDriverDelegate: self)
+        guard Self.isAvailable else { return }
         // Un controllo all'avvio, oltre a quelli programmati: chi apre l'app scopre subito la novità.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
             self?.controller.updater.checkForUpdatesInBackground()
         }
     }
 
+    /// Senza un feed (SUFeedURL in Info.plist, o quello delle prove) gli aggiornamenti sono spenti:
+    /// il sito è chiuso e le versioni si scaricano a mano da GitHub.
+    static var isAvailable: Bool {
+        Bundle.main.infoDictionary?["SUFeedURL"] != nil || UserDefaults.standard.string(forKey: "CornettaFeedOverride") != nil
+    }
+
     var canCheck: Bool { controller.updater.canCheckForUpdates }
 
     /// Apre la finestra di Sparkle in primo piano: novità, pulsante Installa, riavvio.
     func installOrCheck() {
+        guard Self.isAvailable else { return }
         NSApp.activate(ignoringOtherApps: true)
         controller.checkForUpdates(nil)
         keepSparkleWindowsInFront()

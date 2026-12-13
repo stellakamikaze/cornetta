@@ -12,10 +12,14 @@ namespace Cornetta.App
 {
     internal static class AppInfo
     {
-        /// <summary>Indirizzo del servizio (feedback, download, aggiornamenti).</summary>
-        public const string ServiceUrl = "https://cornetta.stellakamikaze.org";
-        public const string FeedbackUrl = ServiceUrl + "/api/feedback";
-        public const string UpdateFeedUrl = ServiceUrl + "/windows/";
+        /// <summary>
+        /// Indirizzo del servizio (feedback, telemetria, aggiornamenti). Vuoto: il sito è chiuso dal 18/11/2026,
+        /// l'app non manda né cerca niente e nasconde le voci. Le versioni si scaricano a mano da GitHub.
+        /// </summary>
+        public static readonly string ServiceUrl = "";
+        public static bool HasService => ServiceUrl.Length > 0;
+        public static string FeedbackUrl => ServiceUrl + "/api/feedback";
+        public static string UpdateFeedUrl => HasService ? ServiceUrl + "/windows/" : "";
 
         /// <summary>
         /// Chiave pubblica ECDSA P-256 che firma il feed (releases.win.json.sig), in esadecimale: X||Y, 128 cifre.

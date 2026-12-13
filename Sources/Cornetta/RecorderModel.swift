@@ -213,9 +213,9 @@ final class RecorderModel: ObservableObject {
                 icon: "exclamationmark.triangle.fill", tint: .orange,
                 title: "Registrazione fermata, non ancora salvata",
                 message: reason + " La conversione non è riuscita, ma l'audio è al sicuro: Cornetta lo recupera al prossimo avvio. Se il disco è pieno, prima libera spazio.",
-                primary: "Chiudi", secondary: "Invia un feedback",
+                primary: "Chiudi", secondary: "Apri",
                 onPrimary: { [weak self] in self?.closeNotice() },
-                onSecondary: { [weak self] in self?.closeNotice(); self?.openFeedback() }))
+                onSecondary: { [weak self] in self?.closeNotice(); LibraryWindow.show() }))
         }
     }
 
